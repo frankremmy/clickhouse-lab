@@ -1,0 +1,55 @@
+# Where should a shop's reports run?
+
+**Status:** in progress, started 29 December 2026
+
+In WooCommerce support, I worked with shops that ran their sales reports from the same MySQL database that took their orders. This lab puts the same five million made-up orders in MySQL and in ClickHouse, and asks the same questions of both.
+
+It's a learning lab on one laptop. The data is generated, and the timings are for this machine only.
+
+## Stages
+
+| # | Stage | Status |
+|---|---|---|
+| 1 | Start both databases, load the orders and check the two copies match | Done, 29 December 2026 |
+| 2 | Run the same sales report in both | To do |
+| 3 | Find one customer's orders in both, and explain the difference | To do |
+| 4 | Break ClickHouse with too many small inserts, then fix it | To do |
+
+## Results
+
+### Stage 1: do the two copies match?
+
+ClickHouse read the orders straight from MySQL. I compared the row count and the total revenue before timing anything.
+
+| | MySQL 8.4 | ClickHouse 26.8 |
+|---|---|---|
+| Orders | 5,000,000 | 5,000,000 |
+| Revenue | 775,115,233.17 | 775,115,233.17 |
+
+## What broke
+
+**MySQL stopped while the orders were loading.** Docker had run out of memory, because this lab was sharing 8 GB with a Kubernetes lab. MySQL's log showed no normal shutdown, only crash recovery when it started again. I raised Docker's limit to 12 GB and checked the row count and revenue before carrying on.
+
+**The orders weren't in ClickHouse.** MySQL still had all five million, but the ClickHouse check failed with `UNKNOWN_TABLE`. I ran the copy again and both totals matched. Without that check, I'd only have found out when the report failed.
+
+## Limits
+
+- One laptop, and made-up orders spread evenly across customers, countries and dates. Real shops are less tidy.
+- The two databases had different memory limits: 1.2 GB for MySQL and 2 GB for ClickHouse.
+
+## Run it
+
+Needs Docker with about 4 GB of memory free. The password in `compose.yml` is for this lab only, and neither database can be reached from outside Docker.
+
+```bash
+docker compose up -d --wait
+./my < sql/1-mysql-orders.sql
+./ch < sql/2-generate-orders.sql
+./ch < sql/3-clickhouse-orders.sql
+```
+
+`./my` runs a query in MySQL and `./ch` runs one in ClickHouse. To remove everything, including the data:
+
+```bash
+docker compose down -v
+```
