@@ -1,0 +1,13 @@
+<!-- How ClickHouse logs in to the shop's MySQL database.
+     The password comes from .env, through compose.yml. -->
+<clickhouse>
+  <named_collections>
+    <shop_mysql>
+      <host>mysql</host>
+      <port>3306</port>
+      <database>shop</database>
+      <user>root</user>
+      <password from_env="MYSQL_ROOT_PASSWORD"/>
+    </shop_mysql>
+  </named_collections>
+</clickhouse>

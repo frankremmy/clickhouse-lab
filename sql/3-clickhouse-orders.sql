@@ -10,4 +10,4 @@ CREATE TABLE orders (
   total       Decimal(10,2)
 ) ENGINE = MergeTree
 ORDER BY (created_at, id);
-INSERT INTO orders SELECT * FROM mysql('mysql:3306', 'shop', 'orders', 'root', 'lab-only');
+INSERT INTO orders SELECT * FROM mysql(shop_mysql, table = 'orders');

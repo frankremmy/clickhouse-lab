@@ -1,8 +1,9 @@
 #!/bin/bash
 # Run a query in MySQL:  ./my "SELECT 1"   or   ./my < file.sql
+# The password comes from the container's own settings.
 cd "$(dirname "$0")" || exit 1
 if [ $# -gt 0 ]; then
-  docker compose exec -T -e MYSQL_PWD=lab-only mysql mysql -uroot -t -vvv shop -e "$1" </dev/null | grep -v '^Bye$'
+  docker compose exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD exec mysql -uroot -t -vvv shop -e "$1"' sh "$1" </dev/null | grep -v '^Bye$'
 else
-  docker compose exec -T -e MYSQL_PWD=lab-only mysql mysql -uroot -t shop
+  docker compose exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD exec mysql -uroot -t shop'
 fi

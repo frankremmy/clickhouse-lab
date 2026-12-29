@@ -52,16 +52,26 @@ On the middle result of each, ClickHouse was about 13 times faster. The full out
 
 ## Run it
 
-Needs Docker with about 4 GB of memory free. The password in `compose.yml` is for this lab only, and neither database can be reached from outside Docker.
+Needs Docker with about 4 GB of memory free. Copy `.env.example` to `.env` and choose a password first. Git ignores `.env`, so the password stays on your machine.
 
 ```bash
+cp .env.example .env
 docker compose up -d --wait
 ./my < sql/1-mysql-orders.sql
 ./ch < sql/2-generate-orders.sql
 ./ch < sql/3-clickhouse-orders.sql
 ```
 
-`./my` runs a query in MySQL and `./ch` runs one in ClickHouse. To remove everything, including the data:
+`./my` runs a query in MySQL and `./ch` runs one in ClickHouse.
+
+To look at the data in a database viewer, connect to `127.0.0.1` with the password from `.env`. Both ports are open to your own computer only.
+
+| | Port | User | Database |
+|---|---|---|---|
+| MySQL | 13306 | `root` | `shop` |
+| ClickHouse | 18123 | `lab` | `shop` |
+
+To remove everything, including the data:
 
 ```bash
 docker compose down -v

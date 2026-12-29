@@ -1,6 +1,6 @@
 -- Make 5 million orders over two years (2025 and 2026) and write them into MySQL.
 -- cityHash64 gives the same "random" values every time, so the data is repeatable.
-INSERT INTO FUNCTION mysql('mysql:3306', 'shop', 'orders', 'root', 'lab-only')
+INSERT INTO FUNCTION mysql(shop_mysql, table = 'orders')
 SELECT
   number + 1 AS id,
   cityHash64(number, 'customer') % 200000 + 1 AS customer_id,
