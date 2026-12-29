@@ -1,0 +1,4 @@
+Order 31 was refused:
+Received exception from server (version 26.8.79):
+Code: 252. DB::Exception: Received from localhost:9000. DB::Exception: Too many parts (30 with average size of 1.21 KiB) in table 'shop.live_orders (da8d1474-580b-4f1b-b0bb-4f834480f278)'. Merges are processing significantly slower than inserts: While executing WaitForAsyncInsert. (TOO_MANY_PARTS)
+(query: INSERT INTO live_orders VALUES (31, 4, now(), 19.99))
