@@ -11,7 +11,7 @@ It's a learning lab on one laptop. The data is generated, and the timings are fo
 | # | Stage | Status |
 |---|---|---|
 | 1 | Start both databases, load the orders and check the two copies match | Done, 29 December 2026 |
-| 2 | Run the same sales report in both | To do |
+| 2 | Run the same sales report in both | Done, 29 December 2026 |
 | 3 | Find one customer's orders in both, and explain the difference | To do |
 | 4 | Break ClickHouse with too many small inserts, then fix it | To do |
 
@@ -26,6 +26,18 @@ ClickHouse read the orders straight from MySQL. I compared the row count and the
 | Orders | 5,000,000 | 5,000,000 |
 | Revenue | 775,115,233.17 | 775,115,233.17 |
 
+### Stage 2: the sales report
+
+Completed orders and revenue for each country, run three times in each database. All ten countries gave identical numbers in both.
+
+| Run | MySQL | ClickHouse |
+|---|---|---|
+| 1 | 1.35 s | 0.113 s |
+| 2 | 1.36 s | 0.085 s |
+| 3 | 1.31 s | 0.105 s |
+
+On the middle result of each, ClickHouse was about 13 times faster. The full output is in [`evidence/2-mysql-report.txt`](evidence/2-mysql-report.txt) and [`evidence/2-clickhouse-report.txt`](evidence/2-clickhouse-report.txt).
+
 ## What broke
 
 **MySQL stopped while the orders were loading.** Docker had run out of memory, because this lab was sharing 8 GB with a Kubernetes lab. MySQL's log showed no normal shutdown, only crash recovery when it started again. I raised Docker's limit to 12 GB and checked the row count and revenue before carrying on.
@@ -34,7 +46,8 @@ ClickHouse read the orders straight from MySQL. I compared the row count and the
 
 ## Limits
 
-- One laptop, and made-up orders spread evenly across customers, countries and dates. Real shops are less tidy.
+- One laptop, three runs of each query, and made-up orders spread evenly across customers, countries and dates. Real shops are less tidy.
+- MySQL had no index that helps the sales report. The right one would narrow the gap.
 - The two databases had different memory limits: 1.2 GB for MySQL and 2 GB for ClickHouse.
 
 ## Run it
