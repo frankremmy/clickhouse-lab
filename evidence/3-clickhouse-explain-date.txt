@@ -1,0 +1,27 @@
+Time: 0.002 sec
+    ┌─explain─────────────────────────────────────────────────────────┐
+ 1. │ Output: count()                                                 │
+ 2. │                                                                 │
+ 3. │ AggregatingProjection                                           │
+ 4. │ ├──Filter ((WHERE + Change column names to column identifiers)) │
+ 5. │ │  │  Filter column: created_at >= '2026-12-01'                 │
+ 6. │ │  └──ReadFromMergeTree (shop.orders)                           │
+ 7. │ │        Read type: Default                                     │
+ 8. │ │        Parts: 1 | Granules: 27                                │
+ 9. │ │        Output: created_at                                     │
+10. │ │        Indexes:                                               │
+11. │ │          Statistics                                           │
+12. │ │            Keys:                                              │
+13. │ │              created_at                                       │
+14. │ │            Parts: 1/5                                         │
+15. │ │            Granules: 68/612                                   │
+16. │ │          PrimaryKey                                           │
+17. │ │            Keys:                                              │
+18. │ │              created_at                                       │
+19. │ │            Condition: (created_at in [1796083200, +Inf))      │
+20. │ │            Parts: 1/1                                         │
+21. │ │            Granules: 27/68                                    │
+22. │ │            Search Algorithm: binary search                    │
+23. │ │          Ranges: 1                                            │
+24. │ └──ReadFromPreparedSource (_exact_count_projection)             │
+    └─────────────────────────────────────────────────────────────────┘

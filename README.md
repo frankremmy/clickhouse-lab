@@ -12,7 +12,7 @@ It's a learning lab on one laptop. The data is generated, and the timings are fo
 |---|---|---|
 | 1 | Start both databases, load the orders and check the two copies match | Done, 29 December 2026 |
 | 2 | Run the same sales report in both | Done, 29 December 2026 |
-| 3 | Find one customer's orders in both, and explain the difference | To do |
+| 3 | Find one customer's orders in both, and explain the difference | Done, 29 December 2026 |
 | 4 | Break ClickHouse with too many small inserts, then fix it | To do |
 
 ## Results
@@ -37,6 +37,26 @@ Completed orders and revenue for each country, run three times in each database.
 | 3 | 1.31 s | 0.105 s |
 
 On the middle result of each, ClickHouse was about 13 times faster. The full output is in [`evidence/2-mysql-report.txt`](evidence/2-mysql-report.txt) and [`evidence/2-clickhouse-report.txt`](evidence/2-clickhouse-report.txt).
+
+### Stage 3: one customer's orders
+
+I expected MySQL to win this one, because it has an index on `customer_id`. It did. Both databases returned the same 26 orders.
+
+| Run | MySQL | ClickHouse | Rows ClickHouse read |
+|---|---|---|---|
+| 1 | under 0.01 s | 0.041 s | 5,000,000 |
+| 2 | under 0.01 s | 0.016 s | 202,641 |
+| 3 | under 0.01 s | 0.011 s | 202,641 |
+
+**MySQL** used its `by_customer` index and expected to read 26 rows to find 26 orders.
+
+**ClickHouse** had no shortcut. Its copy is sorted by date (`ORDER BY (created_at, id)`), so one customer's orders are scattered through the whole table. The plan shows it couldn't rule out any of the 612 blocks. A date is different: asking for December 2026 onwards needed only 27 blocks, because those orders sit next to each other.
+
+**The second and third runs were quicker for another reason.** ClickHouse remembers which blocks had no match for a filter (its query condition cache), so it skipped most of them when the same question came again. That helps with a repeated search, but not with the first search for each new customer.
+
+So the sort order matters as much as the choice of database. If a shop's main question were "show me this customer's orders", I'd sort the ClickHouse table by customer first, or leave that question to MySQL.
+
+The output is in the `3-` files in [`evidence`](evidence).
 
 ## What broke
 

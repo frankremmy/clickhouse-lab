@@ -1,0 +1,17 @@
+Time: 0.002 sec
+    ┌─explain─────────────────────────────────────────┐
+ 1. │ Output: id, created_at, status, total           │
+ 2. │                                                 │
+ 3. │ ReadFromMergeTree (shop.orders)                 │
+ 4. │    Read type: Default                           │
+ 5. │    Parts: 5 | Granules: 612                     │
+ 6. │    Output: id, created_at, status, total        │
+ 7. │    Prewhere filter                              │
+ 8. │    Prewhere filter column:  customer_id = 12345 │
+ 9. │    Indexes:                                     │
+10. │      PrimaryKey                                 │
+11. │        Condition: true                          │
+12. │        Parts: 5/5                               │
+13. │        Granules: 612/612                        │
+14. │      Ranges: 5                                  │
+    └─────────────────────────────────────────────────┘
